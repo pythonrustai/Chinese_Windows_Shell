@@ -12,13 +12,28 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5c4ff07b-f703-456b-8196-71bb5c30574e" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/check_out.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vs/ProjectSettings.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vs/VSWorkspaceState.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vs/shell.slnx/FileContentIndex/b946bfb8-7994-4d8d-b900-4a0c403e9846.vsidx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vs/shell.slnx/v18/.wsuo" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vs/shell.slnx/v18/DocumentLayout.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vs/shell/CopilotIndices/18.9.1319.62376/SemanticSymbols.db" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vs/slnx.sqlite" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/src/lib.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib.rs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main.rs" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.rs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/.rustc_info.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/debug/shell.exe" beforeDir="false" afterPath="$PROJECT_DIR$/target/debug/shell.exe" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/.rustc_info.json" beforeDir="false" afterPath="$PROJECT_DIR$/target/.rustc_info.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/release/.fingerprint/shell-4d5f95374ea9eaa0/dep-bin-shell" beforeDir="false" afterPath="$PROJECT_DIR$/target/release/.fingerprint/shell-4d5f95374ea9eaa0/dep-bin-shell" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/release/.fingerprint/shell-4d5f95374ea9eaa0/output-bin-shell" beforeDir="false" afterPath="$PROJECT_DIR$/target/release/.fingerprint/shell-4d5f95374ea9eaa0/output-bin-shell" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/release/deps/libshell-551ccf2858435a6e.rlib" beforeDir="false" afterPath="$PROJECT_DIR$/target/release/deps/libshell-551ccf2858435a6e.rlib" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/release/deps/libshell-551ccf2858435a6e.rmeta" beforeDir="false" afterPath="$PROJECT_DIR$/target/release/deps/libshell-551ccf2858435a6e.rmeta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/release/deps/shell.d" beforeDir="false" afterPath="$PROJECT_DIR$/target/release/deps/shell.d" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/release/deps/shell.exe" beforeDir="false" afterPath="$PROJECT_DIR$/target/release/deps/shell.exe" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/release/deps/shell.pdb" beforeDir="false" afterPath="$PROJECT_DIR$/target/release/deps/shell.pdb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/release/libshell.rlib" beforeDir="false" afterPath="$PROJECT_DIR$/target/release/libshell.rlib" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/release/shell.d" beforeDir="false" afterPath="$PROJECT_DIR$/target/release/shell.d" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/release/shell.exe" beforeDir="false" afterPath="$PROJECT_DIR$/target/release/shell.exe" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/release/shell.pdb" beforeDir="false" afterPath="$PROJECT_DIR$/target/release/shell.pdb" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -26,7 +41,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="25" />
+    <option name="cachedIndexableFilesCount" value="22" />
   </component>
   <component name="ExecutionTargetManager" SELECTED_TARGET="RsBuildProfile:dev" />
   <component name="Git.Settings">
@@ -41,61 +56,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="5.383197313685912E-77" />
-      <entry key="MS500" value="5.574527467556226E-16" />
-      <entry key="S2" value="1.536572451733008E-4" />
-      <entry key="S5" value="0.03026868100599392" />
-      <entry key="S10" value="0.22302450005145788" />
-      <entry key="S30" value="1.7857876152746073" />
-      <entry key="S60" value="3.5690231946497377" />
-      <entry key="M2" value="5.241546750500518" />
-      <entry key="M5" value="6.981706919759897" />
-      <entry key="M10" value="10.635526052674907" />
-      <entry key="M15" value="15.931370711042078" />
-      <entry key="M30" value="33.416458852786484" />
-      <entry key="H1" value="66.01883371410229" />
-      <entry key="H2" value="117.93451220270514" />
-      <entry key="H4" value="180.80310923517433" />
-      <entry key="D1" value="355.6887358170822" />
-      <entry key="W1" value="438.45903184234714" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0000000001055032" />
+      <entry key="S2" value="1.003345153345183" />
+      <entry key="S5" value="1.1489363907512045" />
+      <entry key="S10" value="1.9656951483689626" />
+      <entry key="S30" value="6.824663910937123" />
+      <entry key="S60" value="10.82442388363024" />
+      <entry key="M2" value="13.884043623386772" />
+      <entry key="M5" value="16.20477042908452" />
+      <entry key="M10" value="17.077757839196344" />
+      <entry key="M15" value="17.44324126783349" />
+      <entry key="M30" value="20.024770090265235" />
+      <entry key="H1" value="36.06082294291766" />
+      <entry key="H2" value="81.92351747833776" />
+      <entry key="H4" value="155.83937558318362" />
+      <entry key="D1" value="374.7345626864498" />
+      <entry key="W1" value="477.9942523572918" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000000000009428" />
-      <entry key="S2" value="1.0009854029265806" />
-      <entry key="S5" value="1.0629710519424347" />
-      <entry key="S10" value="1.2666378545633517" />
-      <entry key="S30" value="1.9646895626378724" />
-      <entry key="S60" value="2.635147355219001" />
-      <entry key="M2" value="3.3693673650356932" />
-      <entry key="M5" value="4.240390571112244" />
-      <entry key="M10" value="5.588169354612093" />
-      <entry key="M15" value="7.621179586120392" />
-      <entry key="M30" value="15.36300622001867" />
-      <entry key="H1" value="29.63676285143557" />
-      <entry key="H2" value="48.77896782296943" />
-      <entry key="H4" value="70.66451455653865" />
-      <entry key="D1" value="137.0185220100174" />
-      <entry key="W1" value="168.40785446162673" />
+      <entry key="MS100" value="0.0012190728016617297" />
+      <entry key="MS500" value="0.26134003606972117" />
+      <entry key="S2" value="0.7266306090363757" />
+      <entry key="S5" value="1.106550647973977" />
+      <entry key="S10" value="1.6105183298574475" />
+      <entry key="S30" value="2.5506318957833876" />
+      <entry key="S60" value="3.0872926724966643" />
+      <entry key="M2" value="3.4780656449721685" />
+      <entry key="M5" value="3.7721572171231283" />
+      <entry key="M10" value="3.883695972531928" />
+      <entry key="M15" value="3.9495426298541987" />
+      <entry key="M30" value="4.926670521668462" />
+      <entry key="H1" value="11.542895850919225" />
+      <entry key="H2" value="29.360482747227515" />
+      <entry key="H4" value="56.533590790640574" />
+      <entry key="D1" value="139.5603251740836" />
+      <entry key="W1" value="178.7155127209669" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.008257953441885782" />
-      <entry key="MS500" value="0.3831549900522578" />
-      <entry key="S2" value="0.7876071741002794" />
-      <entry key="S5" value="0.9901964601064726" />
-      <entry key="S10" value="1.4129459308597168" />
-      <entry key="S30" value="3.69442399204297" />
-      <entry key="S60" value="6.161521967153371" />
-      <entry key="M2" value="8.581743232972103" />
-      <entry key="M5" value="11.206419044374766" />
-      <entry key="M10" value="16.210292184918636" />
-      <entry key="M15" value="23.537598647891826" />
-      <entry key="M30" value="48.76155647762264" />
-      <entry key="H1" value="95.63776318654449" />
-      <entry key="H2" value="166.69866577517618" />
-      <entry key="H4" value="251.45682940447506" />
-      <entry key="D1" value="492.70362016691985" />
-      <entry key="W1" value="606.8662341101394" />
+      <entry key="MS100" value="0.8766079738807732" />
+      <entry key="MS500" value="1.0482267479437692" />
+      <entry key="S2" value="1.523209523612961" />
+      <entry key="S5" value="2.081460234514673" />
+      <entry key="S10" value="3.4111205902580277" />
+      <entry key="S30" value="9.263030462224291" />
+      <entry key="S60" value="13.837520504563711" />
+      <entry key="M2" value="17.318204955484397" />
+      <entry key="M5" value="19.957280680633524" />
+      <entry key="M10" value="20.95123390317582" />
+      <entry key="M15" value="21.385844330857097" />
+      <entry key="M30" value="24.947099357777425" />
+      <entry key="H1" value="47.59809607149397" />
+      <entry key="H2" value="111.27616364008115" />
+      <entry key="H4" value="212.3650548438527" />
+      <entry key="D1" value="514.2913508751237" />
+      <entry key="W1" value="656.7090990357005" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -128,7 +143,7 @@
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
     &quot;org.rust.cargo.project.model.PROJECT_DISCOVERY&quot;: &quot;true&quot;,
     &quot;org.rust.first.attach.projects&quot;: &quot;true&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;ml.llm.LLMThirdPartyAiProvidersConfigurable&quot;,
     &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
   }
 }</component>
