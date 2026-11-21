@@ -4,7 +4,7 @@
 一个运行在Windows平台上的中文shell，旨在为中文开发者一个母语shell平台，本程序使用Rust编写
 
 ## 使用
-exe在路径shell\target\debug\shell.exe ,双击运行即可
+exe在路径.\binary\shell.exe ,双击运行即可，还有wasm二进制文件在.\binary\shell.wasm
 
 ## 目前支持命令
 目前此shell是一个简单的shell，仅支持 cd,ls,pwd,copy,exit,del,remove,type,mkdir,touch,echo,cat等，后续我会逐步添加命令，以达到兼容CMD的效果
@@ -30,7 +30,6 @@ mkdir: 输入"mkdir"或"创建目录"或"新建文件夹"新文件夹”或"创�
 
 touch: 输入"touch"或"创建文件"或"新建文件"或"创建文件"或"New-Item"或"type nul >"或"ni"或"新文件" ，空格，加上要创建的文件路径，会创建该文件。
 
-（注：直接在命令行中输入可执行文件名或批处理文件名，即可执行）
 # Chinese_Windows_Shell
 
 ## Introduction
@@ -95,5 +94,3 @@ Function: Create a new directory at the specified path. If the directory path is
 Usage: Type `touch` or the Chinese word `创建文件` + space + file path
 
 Function: Create a new file at the specified path.
-
-(Notice: Directly input the executable file name or batch file name in the command line to execute it.)
