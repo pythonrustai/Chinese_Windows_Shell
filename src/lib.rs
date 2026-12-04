@@ -2,7 +2,7 @@ mod arg_parsing;
 mod input;
 mod print;
 
-use std::{env, fs, io};
+use std::{env, fs, io, process::Command};
 use std::path::{Path, PathBuf};
 
 pub struct buff_box {
@@ -274,16 +274,48 @@ pub fn ls(&self, _user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Opt
     }
 
     pub fn grep(&self , user_io : &Vec<&str>, _work_path: &mut PathBuf, buff_box: &Option<buff_box>) -> Result<String, String> {
-        fn n(user_io : &Vec<&str>, _work_path: &mut PathBuf) -> Result<String, String> {
+        // fn n(user_io : &Vec<&str>, _work_path: &mut PathBuf) -> Result<String, String> {
+        // }
+        
+        if user_io.len() <= 2 {
+            match buff_box {
+                Some(q) => {
+                    let mut u = user_io.clone();
+                    u.insert(1, q.buff_box.as_str());
+                    let mut back: String = String::from("\n");
+                    let temp: String = user_io[1].to_string();
+                    let files_vec: Vec<String> = q.buff_box.split("\n").map(|files_vec| files_vec.to_string()).collect();
+                    for i in &files_vec {
+                        if i.contains(temp.as_str()) {
+                            back.push_str(i);
+                            back.push_str("\n");
+                            }
+                        }
+                        if back == String::new() {
+                            eprintln!("\x1b[1;31m没有找到\"{}\"\x1b[0m" , user_io[1].to_string());
+                            Err("没有找到你指定的文字！".to_string())
+                        }
+                    else {
+                        println!("{}", back);
+                        Ok(back.to_string())
+                    }
+                },
+                None => {
+                    eprintln!("\x1b[0m命令无效\"{}\"!\x1b[0m", user_io[0].to_string());
+                    return Err("命令\"grep\"无效".to_string())
+                }
+            }
+                }
+        else {
             let mut back: String = String::new();
-            let temp: String = user_io[2].to_string();
+            let temp: String = user_io[1].to_string();
             let files: String;
             match fs::read_to_string(&temp) {
                 Ok(q) => {
                     files = q;
                     let files_vec: Vec<String> = files.split("\n").map(|files_vec| files_vec.to_string()).collect();
                     for i in &files_vec {
-                        if i.contains(&user_io[1].to_string()) {
+                        if i.contains(&user_io[2].to_string()) {
                             back.push_str(i);
                             back.push_str("\n");
                         }
@@ -303,31 +335,13 @@ pub fn ls(&self, _user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Opt
                 }
             }
         }
-        
-        if user_io.len() <= 2 {
-            match buff_box {
-                Some(q) => {
-                    let mut u = user_io.clone();
-                    u.insert(1, q.buff_box.as_str());
-                    n(&u, _work_path)
-                }
-                None => {
-                    eprintln!("\x1b[0m命令无效\"{}\"!\x1b[0m", user_io[0].to_string());
-                    return Err("命令\"grep\"无效".to_string())
-                }
-            }
-            
-        }
-        else {
-            return n(user_io, _work_path)
-        }
     }
 //cmd命令
-    // pub fn x(&self , _user_io : &Vec<&str>, input: &String , _work_path: &mut PathBuf, _buff_box: &Option<buff_box>) {
-    //         if let Err(cmd_err) = Command::new("cmd").args(["/c", input.as_str()]).spawn() {
-    //             println!("\x1b[1;31m{}\x1b[0m", cmd_err);
-    //         }
-    //     }
+    pub fn x(&self , _user_io : &Vec<&str>, input: &String , _work_path: &mut PathBuf, _buff_box: &Option<buff_box>) {
+            if let Err(cmd_err) = Command::new("cmd").args(["/c", input.as_str()]).spawn() {
+                println!("\x1b[1;31m{}\x1b[0m", cmd_err);
+            }
+        }
 }
 
 
