@@ -1,9 +1,17 @@
-use crate::input;
+use crate::{input, input::user_io};
 
-pub fn arg_parsing() -> Vec<Vec<String>>{
-    let mut commmandd: Vec<String> = input::input();
-    let command: Vec<Vec<String>> = split_by_pipe(commmandd);
-    command
+pub struct command {
+    pub input: String,
+    pub args: Vec<Vec<String>>,
+}
+
+pub fn arg_parsing() -> command {
+    let mut commmandd: user_io = input::input();
+    let command: Vec<Vec<String>> = split_by_pipe(commmandd.args);
+    command {
+        input: commmandd.input,
+        args: command,
+    }
 }
 
 fn split_by_pipe(tokens: Vec<String>) -> Vec<Vec<String>> {

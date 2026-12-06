@@ -2,38 +2,37 @@ mod arg_parsing;
 mod input;
 mod print;
 
-use std::{env, fs, io, process::Command};
 use std::path::{Path, PathBuf};
+use std::{env, fs, io, process::Command};
 
 pub struct buff_box {
-        pub buff_box : String,
-    }
+    pub buff_box: String,
+}
 
 #[derive(Clone)]
-pub struct Operation{
+pub struct Operation {
     pub home_path: PathBuf,
 }
 
-impl Operation{
-//内置命令
-    pub fn cd (&self, user_io : &Vec<&str>  , work_path: &mut PathBuf, _buff_box: &Option<buff_box>) {
+impl Operation {
+    //内置命令
+    pub fn cd(&self, user_io: &Vec<&str>, work_path: &mut PathBuf, _buff_box: &Option<buff_box>) {
         if user_io.len() == 1 {
             let mut temp: Result<String, env::VarError> = env::var("USERPROFILE");
             match &mut temp {
-                Ok(_) => {
-                    match env::set_current_dir(&self.home_path) {
+                Ok(_) => match env::set_current_dir(&self.home_path) {
                     Ok(_) => {
                         *work_path = env::home_dir().unwrap();
-                    },
+                    }
                     Err(q) => {
                         eprintln!("\x1b[1;31m切换目录失败：{}\x1b[0m", q);
-                        return ;
-                    },
-                }
+                        return;
+                    }
                 },
                 Err(_) => {
                     eprintln!("\x1b[1;31m切换目录失败：\x1b[0m");
-                    return;}
+                    return;
+                }
             }
         } else {
             if user_io[1] == "~" {
@@ -41,19 +40,18 @@ impl Operation{
                 match &mut temp {
                     Some(_) => {
                         *work_path = env::home_dir().unwrap();
-                    },
+                    }
                     None => {
                         eprintln!("\x1b[1;31m切换目录失败\x1b[0m",);
                         return;
                     }
                 }
-            }
-            else {
+            } else {
                 let full_path = user_io[1..].join(" ");
                 match env::set_current_dir(Path::new(&full_path)) {
                     Ok(_) => {
                         *work_path = PathBuf::from(user_io[1..].join(" "));
-                    },
+                    }
                     Err(q) => {
                         eprintln!("\x1b[1;31m切换目录失败：{}\x1b[0m", q);
                         return;
@@ -62,20 +60,27 @@ impl Operation{
             }
         }
     }
-    
-    pub fn cp(&self , user_io : &Vec<&str> , _work_path: &mut PathBuf, _buff_box: &Option<buff_box>) {
+
+    pub fn cp(&self, user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Option<buff_box>) {
         if user_io.len() < 3 {
             eprintln!("\x1b[1;31m命令\"{}\"无效!\x1b[0m", user_io[0].to_string());
             return;
         }
         if Path::new(user_io[1]).is_dir() {
-            eprintln!("\x1b[1;31m你的复制对象\"{}\"是一个文件夹\x1b[0m", user_io[1].to_string());
+            eprintln!(
+                "\x1b[1;31m你的复制对象\"{}\"是一个文件夹\x1b[0m",
+                user_io[1].to_string()
+            );
             return;
         }
         match fs::copy(user_io[1].to_string(), user_io[2].to_string()) {
-            Ok(_) =>{
-                println!("\x1b[1;32m{}已保存在{}", user_io[1].to_string(), user_io[2].to_string())
-            },
+            Ok(_) => {
+                println!(
+                    "\x1b[1;32m{}已保存在{}",
+                    user_io[1].to_string(),
+                    user_io[2].to_string()
+                )
+            }
             Err(_) => {
                 eprintln!("\x1b[1;31m无法复制{}", user_io[1].to_string());
                 return;
@@ -83,7 +88,7 @@ impl Operation{
         }
     }
 
-    pub fn rm(&self , user_io : &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Option<buff_box>) {
+    pub fn rm(&self, user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Option<buff_box>) {
         if user_io.len() < 2 {
             eprintln!("\x1b[1;31m命令\"{}\"无效!\x1b[0m", user_io[0].to_string());
             return;
@@ -95,23 +100,30 @@ impl Operation{
             let mut temp1: bool = true;
             if Path::is_dir(Path::new(user_io[1])) {
                 match fs::remove_dir_all(user_io[1]) {
-                    Ok(_) => {},
+                    Ok(_) => {}
                     Err(_) => {
-                        eprintln!("\x1b[1;31m文件夹\"{}\"无法删除!\x1b[0m", user_io[1].to_string());
+                        eprintln!(
+                            "\x1b[1;31m文件夹\"{}\"无法删除!\x1b[0m",
+                            user_io[1].to_string()
+                        );
                         temp1 = false;
                     }
                 }
-                if temp1{
-                    println!("\x1b[1;32m成功删除文件夹\"{}\",祝你好运!\x1b[0m", user_io[1].to_string());
+                if temp1 {
+                    println!(
+                        "\x1b[1;32m成功删除文件夹\"{}\",祝你好运!\x1b[0m",
+                        user_io[1].to_string()
+                    );
                 }
             } else if Path::is_file(Path::new(user_io[1])) {
                 match fs::remove_file(user_io[1]) {
-                    Ok(_) =>{} ,
-                    Err(_) => { println!("文件\"{}\"", user_io[1].to_string());
+                    Ok(_) => {}
+                    Err(_) => {
+                        println!("文件\"{}\"", user_io[1].to_string());
                         temp1 = false;
-                    },
+                    }
                 }
-                if temp1{
+                if temp1 {
                     println!("成功删除文件\"{}\",祝你好运!", user_io[1].to_string());
                 }
             } else {
@@ -120,7 +132,12 @@ impl Operation{
         }
     }
 
-    pub fn mkdir(&self , user_io : &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Option<buff_box>) {
+    pub fn mkdir(
+        &self,
+        user_io: &Vec<&str>,
+        _work_path: &mut PathBuf,
+        _buff_box: &Option<buff_box>,
+    ) {
         if user_io.len() < 2 {
             println!("命令\"{}\"无效!", user_io[0]);
             return;
@@ -132,30 +149,39 @@ impl Operation{
                         println!("嵌套文件夹\"{}\"", user_io[1].to_string());
                     }
                     println!("文件夹\"{}\"创建成功", user_io[i].to_string());
-                },
+                }
                 Err(_) => {
-                    eprintln!("\x1b[1;31m文件夹\"{}\"创建失败\x1b[0m", user_io[i].to_string());
-                    return;}
+                    eprintln!(
+                        "\x1b[1;31m文件夹\"{}\"创建失败\x1b[0m",
+                        user_io[i].to_string()
+                    );
+                    return;
+                }
             }
         }
     }
 
-    pub fn touch(&self , user_io : &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Option<buff_box>) {
+    pub fn touch(
+        &self,
+        user_io: &Vec<&str>,
+        _work_path: &mut PathBuf,
+        _buff_box: &Option<buff_box>,
+    ) {
         if user_io.len() < 2 {
             eprintln!("\x1b[1;31m命令\"{}\"无效!\x1b[0m", user_io[0]);
             return;
         }
-        if user_io[0] == "touch" || user_io[0] == "新建文件" || user_io[0] == "ni"{
+        if user_io[0] == "touch" || user_io[0] == "新建文件" || user_io[0] == "ni" {
             let _ = fs::File::create(user_io[1].to_string());
             println!("文件\"{}\"创建成功", user_io[1].to_string());
         }
         if user_io.len() == 4 {
-            if user_io[0] == "type" &&user_io[1] == "nul" && user_io[2] == ">" {
+            if user_io[0] == "type" && user_io[1] == "nul" && user_io[2] == ">" {
                 let temp = fs::File::create(user_io[3].to_string());
                 match &temp {
                     Ok(_) => {
                         println!("文件\"{}\"创建成功", user_io[3]);
-                    },
+                    }
                     Err(_) => {
                         println!("文件\"{}\"无法创建", user_io[3].to_string());
                         return;
@@ -165,26 +191,36 @@ impl Operation{
         }
     }
 
-//外部命令    
-    
-pub fn pwd(&self, _user_io: &Vec<&str> , _work_path: &mut PathBuf, _buff_box: &Option<buff_box>) -> Result<String, String> {
-    let pwd = env::current_dir();
-    match pwd {
-        Ok(pwd) => {
-            println!("{}", pwd.display());
-            Ok(pwd.display().to_string())
-        },
-        Err(_) => {
-            eprintln!("\x1b[1;31m无法获取当前目录\x1b[0m");
-            Err("无法获取当前目录".to_string())
+    //外部命令
+
+    pub fn pwd(
+        &self,
+        _user_io: &Vec<&str>,
+        _work_path: &mut PathBuf,
+        _buff_box: &Option<buff_box>,
+    ) -> Result<String, String> {
+        let pwd = env::current_dir();
+        match pwd {
+            Ok(pwd) => {
+                println!("{}", pwd.display());
+                Ok(pwd.display().to_string())
+            }
+            Err(_) => {
+                eprintln!("\x1b[1;31m无法获取当前目录\x1b[0m");
+                Err("无法获取当前目录".to_string())
+            }
         }
     }
-}
 
-pub fn ls(&self, _user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Option<buff_box>) -> Result<String, String> {
-    let ls = fs::read_dir(".");
-        let mut w : String;
-    let mut temp: String = String::new();
+    pub fn ls(
+        &self,
+        _user_io: &Vec<&str>,
+        _work_path: &mut PathBuf,
+        _buff_box: &Option<buff_box>,
+    ) -> Result<String, String> {
+        let ls = fs::read_dir(".");
+        let mut w: String;
+        let mut temp: String = String::new();
         match ls {
             Ok(e) => {
                 println!("---------------文件夹下文件---------------");
@@ -200,7 +236,7 @@ pub fn ls(&self, _user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Opt
                         }
                         Err(_) => {
                             eprintln!("\x1b[1;31m无法读取文件夹，请检查权限和路径\x1b[0m");
-                            return Err("无法读取文件夹，请检查权限和路径".to_string())
+                            return Err("无法读取文件夹，请检查权限和路径".to_string());
                         }
                     }
                 }
@@ -213,7 +249,12 @@ pub fn ls(&self, _user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Opt
         }
     }
 
-    pub fn echo(&self , user_io : &Vec<&str>, _work_path: &mut PathBuf, buff_box: &Option<buff_box>) -> Result<String, String> {
+    pub fn echo(
+        &self,
+        user_io: &Vec<&str>,
+        _work_path: &mut PathBuf,
+        buff_box: &Option<buff_box>,
+    ) -> Result<String, String> {
         if user_io.len() < 2 {
             match buff_box {
                 Some(q) => {
@@ -221,8 +262,8 @@ pub fn ls(&self, _user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Opt
                     return Ok(q.buff_box.to_string());
                 }
                 None => {
-                     eprintln!("命令\"{}\"无效!", user_io[0].to_string());
-            return Err("命令\"echo\"无效!".to_string());
+                    eprintln!("命令\"{}\"无效!", user_io[0].to_string());
+                    return Err("命令\"echo\"无效!".to_string());
                 }
             }
         }
@@ -231,7 +272,12 @@ pub fn ls(&self, _user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Opt
         Ok(temp)
     }
 
-    pub fn cat(&self , user_io : &Vec<&str>, _work_path: &mut PathBuf, buff_box: &Option<buff_box>) -> Result<String, String> {
+    pub fn cat(
+        &self,
+        user_io: &Vec<&str>,
+        _work_path: &mut PathBuf,
+        buff_box: &Option<buff_box>,
+    ) -> Result<String, String> {
         let mut files_temp: String = String::new();
         if user_io.len() < 2 {
             match buff_box {
@@ -244,17 +290,18 @@ pub fn ls(&self, _user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Opt
                         }
                         Err(q) => {
                             eprintln!("\x1b[1;31m\"{}\"无法打开\x1b[0m", q.to_string());
-                            return Err("无法打开指定文件".to_string())
+                            return Err("无法打开指定文件".to_string());
                         }
                     }
-                } None => {
+                }
+                None => {
                     println!("命令\"{}\"无效!", user_io[0].to_string());
-                    return Err(String::from("命令\"cat\"无效!")) 
+                    return Err(String::from("命令\"cat\"无效!"));
                 }
             }
         }
-        for i in &user_io[1..]{
-                files_temp.push_str(*i);
+        for i in &user_io[1..] {
+            files_temp.push_str(*i);
         }
         if Path::new(&files_temp).is_file() {
             let q = fs::read_to_string(&files_temp);
@@ -262,7 +309,7 @@ pub fn ls(&self, _user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Opt
                 Ok(q) => {
                     println!("{}", q);
                     Ok(String::from(q))
-                },
+                }
                 Err(_) => {
                     eprintln!("\x1b[1;31m\"{}\"无法打开\x1b[0m", files_temp);
                     Err("无法打开指定文件".to_string())
@@ -273,10 +320,15 @@ pub fn ls(&self, _user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Opt
         }
     }
 
-    pub fn grep(&self , user_io : &Vec<&str>, _work_path: &mut PathBuf, buff_box: &Option<buff_box>) -> Result<String, String> {
+    pub fn grep(
+        &self,
+        user_io: &Vec<&str>,
+        _work_path: &mut PathBuf,
+        buff_box: &Option<buff_box>,
+    ) -> Result<String, String> {
         // fn n(user_io : &Vec<&str>, _work_path: &mut PathBuf) -> Result<String, String> {
         // }
-        
+
         if user_io.len() <= 2 {
             match buff_box {
                 Some(q) => {
@@ -284,36 +336,41 @@ pub fn ls(&self, _user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Opt
                     u.insert(1, q.buff_box.as_str());
                     let mut back: String = String::from("\n");
                     let temp: String = user_io[1].to_string();
-                    let files_vec: Vec<String> = q.buff_box.split("\n").map(|files_vec| files_vec.to_string()).collect();
+                    let files_vec: Vec<String> = q
+                        .buff_box
+                        .split("\n")
+                        .map(|files_vec| files_vec.to_string())
+                        .collect();
                     for i in &files_vec {
                         if i.contains(temp.as_str()) {
                             back.push_str(i);
                             back.push_str("\n");
-                            }
                         }
-                        if back == String::new() {
-                            eprintln!("\x1b[1;31m没有找到\"{}\"\x1b[0m" , user_io[1].to_string());
-                            Err("没有找到你指定的文字！".to_string())
-                        }
-                    else {
+                    }
+                    if back == String::new() {
+                        eprintln!("\x1b[1;31m没有找到\"{}\"\x1b[0m", user_io[1].to_string());
+                        Err("没有找到你指定的文字！".to_string())
+                    } else {
                         println!("{}", back);
                         Ok(back.to_string())
                     }
-                },
+                }
                 None => {
                     eprintln!("\x1b[0m命令无效\"{}\"!\x1b[0m", user_io[0].to_string());
-                    return Err("命令\"grep\"无效".to_string())
+                    return Err("命令\"grep\"无效".to_string());
                 }
             }
-                }
-        else {
+        } else {
             let mut back: String = String::new();
             let temp: String = user_io[1].to_string();
             let files: String;
             match fs::read_to_string(&temp) {
                 Ok(q) => {
                     files = q;
-                    let files_vec: Vec<String> = files.split("\n").map(|files_vec| files_vec.to_string()).collect();
+                    let files_vec: Vec<String> = files
+                        .split("\n")
+                        .map(|files_vec| files_vec.to_string())
+                        .collect();
                     for i in &files_vec {
                         if i.contains(&user_io[2].to_string()) {
                             back.push_str(i);
@@ -321,27 +378,30 @@ pub fn ls(&self, _user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Opt
                         }
                     }
                     if back == String::new() {
-                        eprintln!("\x1b[1;31m没有找到\"{}\"\x1b[0m" , user_io[1].to_string());
+                        eprintln!("\x1b[1;31m没有找到\"{}\"\x1b[0m", user_io[1].to_string());
                         Err("没有找到你指定的文字！".to_string())
-                    }
-                    else {
+                    } else {
                         println!("{}", back);
                         Ok(back.to_string())
                     }
-                },
+                }
                 Err(_) => {
-                    eprintln!("\x1b[1;31m没有找到\"{}\"\x1b[0m" , user_io[1].to_string());
+                    eprintln!("\x1b[1;31m没有找到\"{}\"\x1b[0m", user_io[1].to_string());
                     Err("没有找到你指定的文件！".to_string())
                 }
             }
         }
     }
-//cmd命令
-    pub fn x(&self , _user_io : &Vec<&str>, input: &String , _work_path: &mut PathBuf, _buff_box: &Option<buff_box>) {
-            if let Err(cmd_err) = Command::new("cmd").args(["/c", input.as_str()]).spawn() {
-                println!("\x1b[1;31m{}\x1b[0m", cmd_err);
-            }
+    //cmd命令
+    pub fn x(
+        &self,
+        _user_io: &Vec<&str>,
+        input: &String,
+        _work_path: &mut PathBuf,
+        _buff_box: &Option<buff_box>,
+    ) {
+        if let Err(cmd_err) = Command::new("cmd").args(["/c", input.as_str()]).spawn() {
+            println!("\x1b[1;31m{}\x1b[0m", cmd_err);
         }
+    }
 }
-
-
