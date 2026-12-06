@@ -7,7 +7,7 @@
 exe在路径.\binary\shell.exe ,双击运行即可，还有wasm二进制文件在.\binary\shell.wasm
 
 ## 目前支持命令
-目前此shell是一个简单的shell，仅支持 cd,ls,pwd,copy,exit,del,remove,type,mkdir,touch,echo,cat等，后续我会逐步添加命令，以达到兼容CMD的效果
+目前此shell是一个简单的shell，仅支持 cd,ls,pwd,copy,exit,del,remove,type,mkdir,touch,echo,cat,grep等，后续我会逐步添加命令，以达到兼容CMD的效果
 
 ## 命令指南
 cd: 输入"cd"或"切换目录" ，再空格，再输入路径。 
@@ -30,6 +30,11 @@ mkdir: 输入"mkdir"或"创建目录"或"新建文件夹"新文件夹”或"创�
 
 touch: 输入"touch"或"创建文件"或"新建文件"或"创建文件"或"New-Item"或"type nul >"或"ni"或"新文件" ，空格，加上要创建的文件路径，会创建该文件。
 
+grep: 输入"grep"或"包含"或"包括"或"Select-String"或"sls"，空格，加上文件名，再空格，加上查找内容，会查找文件里有没有你指定的字符，会将整行列出来。
+
+## 正则
+你可以使用"ls"和"grep"的大白话中文描述，建议不要使用，十分容易出错，且不支持管道
+
 # Chinese_Windows_Shell
 
 ## Introduction
@@ -39,7 +44,7 @@ This project is entirely written in Rust.
 
 ## How to Use
 The executable file path:
-`shell/target/debug/shell.exe`
+`.\binary\shell.exe`
 Double-click the `.exe` file to launch the program directly.
 
 ## Supported Commands (Current Status)
@@ -94,3 +99,10 @@ Function: Create a new directory at the specified path. If the directory path is
 Usage: Type `touch` or the Chinese word `创建文件` + space + file path
 
 Function: Create a new file at the specified path.
+
+### 11、grep(Find strings)
+Type "grep", "包含", "包括", "Select-String", or "sls", followed by a space, the file name,another space, and the text you want to search for. It checks whether the specified text exists in the file and prints out the entire matching lines.
+
+## Regular Expressions
+
+You may use plain Chinese descriptions with `ls` and `grep`, but this is not recommended. It is error‑prone and does not support pipelines.
