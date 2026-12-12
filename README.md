@@ -7,7 +7,7 @@
 exe在路径.\binary\shell.exe ,双击运行即可，还有wasm二进制文件在.\binary\shell.wasm
 
 ## 目前支持命令
-目前此shell是一个简单的shell，仅支持 cd,ls,pwd,copy,exit,del,remove,type,mkdir,touch,echo,cat,grep等，后续我会逐步添加命令，以达到兼容CMD的效果
+目前此shell是一个简单的shell，仅支持 cd,ls,pwd,copy,exit,del,remove,type,mkdir,touch,echo,cat,grep等，后续我会逐步添加命令，以达到兼容CMD的效果，已支持管道(pipe)
 
 ## 命令指南
 cd: 输入"cd"或"切换目录" ，再空格，再输入路径。 

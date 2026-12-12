@@ -392,15 +392,17 @@ impl Operation {
             }
         }
     }
-    //cmd命令
-    pub fn x(
-        &self,
-        _user_io: &Vec<&str>,
-        input: &String,
-        _work_path: &mut PathBuf,
-        _buff_box: &Option<buff_box>,
-    ) {
+    //外部命令
+    pub fn xcmd(&self, input: &String) {
         if let Err(cmd_err) = Command::new("cmd").args(["/c", input.as_str()]).spawn() {
+            println!("\x1b[1;31m{}\x1b[0m", cmd_err);
+        }
+    }
+    pub fn xpowershell(&self, input: &String) {
+        if let Err(cmd_err) = Command::new("powershell")
+            .args(["-Command", input.as_str()])
+            .spawn()
+        {
             println!("\x1b[1;31m{}\x1b[0m", cmd_err);
         }
     }

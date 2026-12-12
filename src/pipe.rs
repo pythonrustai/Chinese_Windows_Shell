@@ -1,7 +1,7 @@
 use crate::Operation;
 use crate::arg_parsing;
 use regex::Regex;
-use std::{env, path::PathBuf, process};
+use std::{env, path::PathBuf, process, io, io::Write};
 
 enum re {
     Yes(Result<String, String>),
@@ -74,7 +74,26 @@ pub fn pipe(operation1: Operation, _work_path: &mut std::path::PathBuf) {
                                 Ok(q) => println!("{}", q),
                                 Err(e) => println!("错误: {}", e),
                             },
-                            re::No =>{ println!("正则无法匹配\x1b[1;31m{}\x1b[0m", command.input);}
+                            re::No =>{
+                                print!("我们无法匹配正则，请问是否愿意交给CMD或PowerShell去执行？(不愿意: 1, CMD: 2, PowerShell: 3): ");
+                                io::stdout().flush().unwrap();
+                                let mut input = String::new();
+                                io::stdin().read_line(&mut input).unwrap();
+                                match input.trim() {
+                                    "1" => {
+                                        println!("命令不存在，输入\x1b[1;31m{}\x1b[0m", command.input);
+                                    }
+                                    "2" => {
+                                        operation1.xcmd(&command.input);
+                                    }
+                                    "3" => {
+                                        operation1.xpowershell(&command.input);
+                                    }
+                                    _ => {
+                                        println!("无效的选择，命令未执行。");
+                                    }
+                                }
+                        }
                     }
                 }
             } // println!("命令不存在，输入\x1b[1;31m{}\x1b[0m", i[0]);
