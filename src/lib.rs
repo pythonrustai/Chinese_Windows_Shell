@@ -96,7 +96,7 @@ impl Operation {
         println!("\x1b[1;31m您确定要删除{}吗?(Y/n)", user_io[1].to_string());
         let mut temp = String::new();
         io::stdin().read_line(&mut temp).expect("");
-        if temp.trim() == "Y" {
+        if temp.trim() == "Y" || temp.trim() == "y" {
             let mut temp1: bool = true;
             if Path::is_dir(Path::new(user_io[1])) {
                 match fs::remove_dir_all(user_io[1]) {
@@ -328,19 +328,23 @@ impl Operation {
     ) -> Result<String, String> {
         // fn n(user_io : &Vec<&str>, _work_path: &mut PathBuf) -> Result<String, String> {
         // }
-
         if user_io.len() <= 2 {
             match buff_box {
                 Some(q) => {
+                    if user_io.len() < 2 {
+                        eprintln!("\x1b[1;31m命令\"{}\"无效!\x1b[0m", user_io[0].to_string());
+                        return Err("命令\"grep\"无效!".to_string());
+                    }
                     let mut u = user_io.clone();
                     u.insert(1, q.buff_box.as_str());
-                    let mut back: String = String::from("\n");
+                    let mut back: String = String::new();
                     let temp: String = user_io[1].to_string();
                     let files_vec: Vec<String> = q
                         .buff_box
                         .split("\n")
                         .map(|files_vec| files_vec.to_string())
                         .collect();
+                    println!("\ngrep执行结果: \n");
                     for i in &files_vec {
                         if i.contains(temp.as_str()) {
                             back.push_str(i);

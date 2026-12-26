@@ -1,7 +1,7 @@
 use crate::Operation;
 use crate::arg_parsing;
 use regex::Regex;
-use std::{env, path::PathBuf, process, io, io::Write};
+use std::{env, io, io::Write, path::PathBuf, process};
 
 enum re {
     Yes(Result<String, String>),
@@ -26,7 +26,7 @@ pub fn pipe(operation1: Operation, _work_path: &mut std::path::PathBuf) {
                 pipe_return_waring = operation1.ls(&user_io, &mut work_path, &buff_box1);
             }
             &"退出" | &"exit" | &"quit" => process::exit(0),
-            &"当前目录" | &"pwd" => {
+            &"当前目录" | &"pwd" | &"当前路径" => {
                 pipe_return_waring = operation1.pwd(&user_io, &mut work_path, &buff_box1);
             }
             &"echo" | &"打印" | &"print" | &"printf" | &"println" | &"println!" => {
@@ -74,14 +74,19 @@ pub fn pipe(operation1: Operation, _work_path: &mut std::path::PathBuf) {
                                 Ok(q) => println!("{}", q),
                                 Err(e) => println!("错误: {}", e),
                             },
-                            re::No =>{
-                                print!("我们无法匹配正则，请问是否愿意交给CMD或PowerShell去执行？(不愿意: 1, CMD: 2, PowerShell: 3): ");
+                            re::No => {
+                                print!(
+                                    "我们无法匹配正则，请问是否愿意交给CMD或PowerShell去执行？(不愿意: 1, CMD: 2, PowerShell: 3): "
+                                );
                                 io::stdout().flush().unwrap();
                                 let mut input = String::new();
                                 io::stdin().read_line(&mut input).unwrap();
                                 match input.trim() {
                                     "1" => {
-                                        println!("命令不存在，输入\x1b[1;31m{}\x1b[0m", command.input);
+                                        println!(
+                                            "命令不存在，输入\x1b[1;31m{}\x1b[0m",
+                                            command.input
+                                        );
                                     }
                                     "2" => {
                                         operation1.xcmd(&command.input);
@@ -93,16 +98,16 @@ pub fn pipe(operation1: Operation, _work_path: &mut std::path::PathBuf) {
                                         println!("无效的选择，命令未执行。");
                                     }
                                 }
+                            }
                         }
                     }
-                }
-            } // println!("命令不存在，输入\x1b[1;31m{}\x1b[0m", i[0]);
+                } // println!("命令不存在，输入\x1b[1;31m{}\x1b[0m", i[0]);
+            }
         }
-    }
-    match pipe_return_waring {
+        match pipe_return_waring {
             Ok(q) => {
                 buff_box1 = Some(shell::buff_box { buff_box: q });
-            },
+            }
             Err(e) => {
                 println!(
                     "命令执行错误，错误: \x1b[1;31m{}\x1b[0m, 后面的内容会连锁报错",
@@ -110,51 +115,51 @@ pub fn pipe(operation1: Operation, _work_path: &mut std::path::PathBuf) {
                 );
             }
         }
-}
-
-fn ls(
-    command: &String,
-    operation1: &Operation,
-    mut work_path: &mut PathBuf,
-    buff_box1: &Option<shell::buff_box>,
-) -> re {
-    let re_folder: Regex = Regex::new(r"文件夹").unwrap();
-    let re_xia: Regex = Regex::new(r"下").unwrap();
-    let re_you: Regex = Regex::new(r"有").unwrap();
-    if re_folder.is_match(command) && re_xia.is_match(command) && re_you.is_match(command) {
-        let pipe_return_waring: Result<String, String> =
-            operation1.ls(&vec!["ls"], &mut work_path, &buff_box1);
-        return re::Yes(pipe_return_waring);
     }
-    re::No
-}
 
-fn grep(
-    command: &String,
-    operation1: &Operation,
-    user_io: &Vec<&str>,
-    mut work_path: &mut PathBuf,
-    buff_box1: &Option<shell::buff_box>,
-) -> re {
-    let natural_grep: Regex = Regex::new(r"(?:包含|包括)").unwrap();
-    let grep_files: Regex = Regex::new(r"^([^.]+)(\..*)?$").unwrap();
-    let string: Regex = Regex::new("([^\"']+)").unwrap();
-    match natural_grep.find(command) {
-        Some(_) => match grep_files.find(command) {
-            Some(files) => match string.find(command) {
-                Some(string) => {
-                    let pipe_return_waring: Result<String, String> = operation1.grep(
-                        &vec!["grep", files.as_str(), string.as_str()],
-                        &mut work_path,
-                        &buff_box1,
-                    );
-                    return re::Yes(pipe_return_waring);
-                }
+    fn ls(
+        command: &String,
+        operation1: &Operation,
+        mut work_path: &mut PathBuf,
+        buff_box1: &Option<shell::buff_box>,
+    ) -> re {
+        let re_folder: Regex = Regex::new(r"文件夹").unwrap();
+        let re_xia: Regex = Regex::new(r"下").unwrap();
+        let re_you: Regex = Regex::new(r"有").unwrap();
+        if re_folder.is_match(command) && re_xia.is_match(command) && re_you.is_match(command) {
+            let pipe_return_waring: Result<String, String> =
+                operation1.ls(&vec!["ls"], &mut work_path, &buff_box1);
+            return re::Yes(pipe_return_waring);
+        }
+        re::No
+    }
+
+    fn grep(
+        command: &String,
+        operation1: &Operation,
+        user_io: &Vec<&str>,
+        mut work_path: &mut PathBuf,
+        buff_box1: &Option<shell::buff_box>,
+    ) -> re {
+        let natural_grep: Regex = Regex::new(r"(?:包含|包括)").unwrap();
+        let grep_files: Regex = Regex::new(r"^([^.]+)(\..*)?$").unwrap();
+        let string: Regex = Regex::new("([^\"']+)").unwrap();
+        match natural_grep.find(command) {
+            Some(_) => match grep_files.find(command) {
+                Some(files) => match string.find(command) {
+                    Some(string) => {
+                        let pipe_return_waring: Result<String, String> = operation1.grep(
+                            &vec!["grep", files.as_str(), string.as_str()],
+                            &mut work_path,
+                            &buff_box1,
+                        );
+                        return re::Yes(pipe_return_waring);
+                    }
+                    None => return re::No,
+                },
                 None => return re::No,
             },
             None => return re::No,
-        },
-        None => return re::No,
+        }
     }
-}
 }
