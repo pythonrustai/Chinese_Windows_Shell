@@ -1,27 +1,22 @@
-use std::{env, fs, io, path::PathBuf, env::args, process};
+use serde::{Deserialize, Serialize};
+use serde_json;
+use std::{env, env::args, fs, io, path::PathBuf, process};
 use windows_registry::{self, Key};
 use windows_result;
 
+#[derive(Serialize, Deserialize)]
+struct Config {
+    path: String,
+    language: String,
+}
+
 fn main() {
+    println!("{}", env::current_exe().unwrap().display()); //This is a Debug sentence.
     let args: Vec<String> = args().collect();
     if args.len() == 1 {
         eprintln!("No args!\n无参数!");
         process::exit(1);
     }
-
-    match args[1].as_str() {
-        "init" => {
-            init();
-        }
-        _ => {
-            eprintln!("Invalid argument. Use 'init' to initialize.");
-            std::process::exit(1);
-        }
-    }
-
-}
-
-fn init() {
     let exe_path: Result<PathBuf, std::io::Error> = env::current_exe();
     let files: PathBuf;
     match exe_path {
@@ -35,40 +30,54 @@ fn init() {
                     );
                 }
             };
-            match fs::metadata(&files.join("help")) {
-                Ok(k) => {
-                    if k.is_file() {
-                        fs::remove_file(&files.join("help")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
-                        fs::create_dir_all(&files.join("help")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
-                        new_help(&files);
-                    } else if k.is_dir() {
-                        new_help(&files);
-                    }
-                }
-                Err(e) => {
-                    if e.kind() == io::ErrorKind::NotFound {
-                        fs::create_dir_all(&files.join("help")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
-                        new_help(&files);
-                    }
-                }
-            }
+        }
+        Err(_) => {
+            panic!(
+                "ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!"
+            );
+        }
+    }
+    match args[1].as_str() {
+        "init" => {
+            init(&files);
+        }
+        "help" => {
+            help(&files);
+        }
+        _ => {
+            eprintln!("Invalid argument. Use 'init' to initialize.");
+            std::process::exit(1);
+        }
+    }
+}
 
-            let key: Result<Key, windows_result::Error> =
-                windows_registry::CURRENT_USER.create(r"Software\CWS_Shell\");
-            match key {
-                Ok(k) => {
-                    k.set_string("path", format!("{}\\cws.exe", files.display()).to_string()).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
-                    k.set_string("language", "cn").expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
-                }
-                Err(_) => {
-                    panic!(
-                        "ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!"
-                    );
-                }
+fn init(files: &std::path::PathBuf) {
+    match fs::metadata(&files.join("help")) {
+        Ok(k) => {
+            if k.is_file() {
+                fs::remove_file(&files.join("help")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
+                fs::create_dir_all(&files.join("help")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
+                new_help(&files);
+            } else if k.is_dir() {
+                new_help(&files);
             }
         }
         Err(e) => {
-            eprintln!("Error retrieving current executable path: {}", e);
+            if e.kind() == io::ErrorKind::NotFound {
+                fs::create_dir_all(&files.join("help")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
+                new_help(&files);
+            }
+        }
+    }
+
+    let key: Result<Key, windows_result::Error> =
+        windows_registry::CURRENT_USER.create(r"Software\CWS_Shell\");
+    match key {
+        Ok(k) => {
+            k.set_string("path", format!("{}\\cws.exe", files.display()).to_string()).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
+            k.set_string("language", "cn").expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
+        }
+        Err(_) => {
             panic!(
                 "ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!"
             );
@@ -76,7 +85,24 @@ fn init() {
     }
 }
 
-
+fn help(files: &std::path::PathBuf) {
+    let config: String = fs::read_to_string(&files.join("config").join("config.json"))
+    .expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
+    let config: Config = serde_json::from_reader(config.as_bytes()).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
+    match config.language.as_str() {
+        "cn" => {
+            println!("{}\n\n\n{}", help_cn(), help_en());
+        }
+        "en" => {
+            println!("{}\n\n\n{}", help_en(), help_cn());
+        }
+        _ => {
+            panic!(
+                "ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!!"
+            );
+        }
+    }
+}
 fn help_en() -> String {
     let cd: String = "cd: Change the current working directory. Type \"cd\" or \"切换目录\", followed by a space and the target directory path.\n".to_string();
     let ls: String = "ls: List the files and folders in the current directory. Type \"ls\", \"dir\", or \"目录下文件\". Items are printed in alphabetical order.\n".to_string();
@@ -91,9 +117,10 @@ fn help_en() -> String {
     let help: String = "help: Display help information.\n".to_string();
     let exit: String =
         "exit: Exit the terminal. Type \"exit\", \"quit\", or \"退出\".\n".to_string();
+    let cws_init: String = "CWS_Shell internal configuration commands: enter \"cws_init\" or \"init\" to initialize the entire CWS_Shell software, enter \"help\" to display Chinese and English help information for all commands\n".to_string();
     format!(
-        "{}{}{}{}{}{}{}{}{}{}{}{}",
-        cd, ls, pwd, echo, cp, cat, grep, mkdir, touch, rm, help, exit
+        "{}{}{}{}{}{}{}{}{}{}{}{}{}",
+        cd, ls, pwd, echo, cp, cat, grep, mkdir, touch, rm, help, exit, cws_init
     )
 }
 
@@ -114,9 +141,10 @@ fn help_cn() -> String {
             .to_string();
     let help: String = "help: 显示帮助信息".to_string();
     let exit: String = "exit: 退出终端，输入\"exit\"或\"退出\"。".to_string();
+    let cws_init: String = "cws_init：CWS_Shell 内部设置命令，输入\"cws_init\"，输入\"init\"，初始化整个CWS_Shell软件，输入\"help\"显示所有命令的中英文帮助信息\n".to_string();
     let string: String = format!(
-        "{}{}{}{}{}{}{}{}{}",
-        cd, ls, pwd, echo, grep, mkdir, rm, help, exit
+        "{}{}{}{}{}{}{}{}{}{}",
+        cd, ls, pwd, echo, grep, mkdir, rm, help, exit, cws_init
     );
     string
 }

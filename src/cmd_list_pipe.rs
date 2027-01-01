@@ -3,11 +3,11 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 pub fn cmd_list_pipe() -> HashMap<
     String,
-    fn(&Operation, &Vec<&str>, &mut PathBuf, Option<shell::buff_box>) -> Result<String, String>,
+    fn(&Operation, &Vec<&str>, &mut PathBuf, &Option<shell::BuffBox>) -> Result<String, String>,
 > {
     let mut cmd_list_pipe: HashMap<
         String,
-        fn(&Operation, &Vec<&str>, &mut PathBuf, Option<shell::buff_box>) -> Result<String, String>,
+        fn(&Operation, &Vec<&str>, &mut PathBuf, &Option<shell::BuffBox>) -> Result<String, String>,
     > = HashMap::new();
     cmd_list_pipe.insert(
         "目录下文件".to_string(),

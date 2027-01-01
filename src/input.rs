@@ -1,12 +1,12 @@
 use std::io;
 
-pub struct user_io {
+pub struct UserIO {
     pub input: String,
     pub args: Vec<String>,
 }
 
 use crate::print::print;
-pub fn input() -> user_io {
+pub fn input() -> UserIO {
     let mut input_1: String = String::new();
     print();
     io::stdin().read_line(&mut input_1).unwrap();
@@ -16,7 +16,7 @@ pub fn input() -> user_io {
     for iterm in commandd {
         command.push(iterm.to_string());
     }
-    user_io {
+    UserIO {
         input: input_1.to_string(),
         args: command,
     }

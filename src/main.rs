@@ -9,7 +9,6 @@ mod pipe;
 mod print;
 
 fn main() {
-    let pipe_list = cmd_list_pipe::cmd_list_pipe();
     ascii_picture::ascii_picture();
     loop {
         let mut work_path: PathBuf = env::current_dir().unwrap();

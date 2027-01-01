@@ -24,6 +24,8 @@ pwd：输入"pwd"或"当前路径"，打印出当前路径。
 
 remove:输入"del"或"rm"或"rmdir"或"remove"或"删除"，空格，加上路径，会自己识别文件还是文件夹，然后彻底删除，不进回收站！
 
+cat:输入"文件内容"或"cat"，空格，加上文件名，会打印该文件的内容。
+
 type: 输入"type"或"文件内容"，空格，加上要打印的文件路径，会打印出该文件的内容。
 
 mkdir: 输入"mkdir"或"创建目录"或"新建文件夹"新文件夹”或"创建目录"，空格，加上要创建的目录路径，会创建该目录。创建嵌套文件夹时，会自动创建所有中间目录。举例：“mkdir a/b/c/d”会创建目录a/b/c/d。
@@ -102,6 +104,10 @@ Function: Create a new file at the specified path.
 
 ### 11、grep(Find strings)
 Type "grep", "包含", "包括", "Select-String", or "sls", followed by a space, the file name,another space, and the text you want to search for. It checks whether the specified text exists in the file and prints out the entire matching lines.
+
+### 12、cat (Print File Content)
+Usage: Type `cat` or `文件内容`, followed by a space and the filename
+Function: Print the contents of the file.
 
 ## Regular Expressions
 

@@ -1,14 +1,14 @@
-use crate::{input, input::user_io};
+use crate::{input, input::UserIO};
 
-pub struct command {
+pub struct Command {
     pub input: String,
     pub args: Vec<Vec<String>>,
 }
 
-pub fn arg_parsing() -> command {
-    let mut commmandd: user_io = input::input();
+pub fn arg_parsing() -> Command {
+    let commmandd: UserIO = input::input();
     let command: Vec<Vec<String>> = split_by_pipe(commmandd.args);
-    command {
+    Command {
         input: commmandd.input,
         args: command,
     }

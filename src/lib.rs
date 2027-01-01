@@ -1,11 +1,12 @@
-mod arg_parsing;
-mod input;
-mod print;
+use serde::{Deserialize, Serialize};
+use serde_json::from_str;
+use std::{
+    env, fs, io,
+    path::{Path, PathBuf},
+    process::Command,
+};
 
-use std::path::{Path, PathBuf};
-use std::{env, fs, io, process::Command};
-
-pub struct buff_box {
+pub struct BuffBox {
     pub buff_box: String,
 }
 
@@ -14,9 +15,31 @@ pub struct Operation {
     pub home_path: PathBuf,
 }
 
+#[derive(Serialize, Deserialize)]
+struct Config {
+    path: String,
+    language: String,
+}
+
+#[derive(Serialize, Deserialize)]
+struct Help {
+    cd: String,
+    ls: String,
+    pwd: String,
+    echo: String,
+    grep: String,
+    mkdir: String,
+    touch: String,
+    rm: String,
+    cp: String,
+    help: String,
+    exit: String,
+    cat: String,
+    cws_init: String,
+}
 impl Operation {
     //内置命令
-    pub fn cd(&self, user_io: &Vec<&str>, work_path: &mut PathBuf, _buff_box: &Option<buff_box>) {
+    pub fn cd(&self, user_io: &Vec<&str>, work_path: &mut PathBuf, _buff_box: &Option<BuffBox>) {
         if user_io.len() == 1 {
             let mut temp: Result<String, env::VarError> = env::var("USERPROFILE");
             match &mut temp {
@@ -36,13 +59,19 @@ impl Operation {
             }
         } else {
             if user_io[1] == "~" {
-                let mut temp: Option<PathBuf> = env::home_dir();
+                let mut temp: Result<String, env::VarError> = env::var("USERPROFILE");
                 match &mut temp {
-                    Some(_) => {
-                        *work_path = env::home_dir().unwrap();
-                    }
-                    None => {
-                        eprintln!("\x1b[1;31m切换目录失败\x1b[0m",);
+                    Ok(_) => match env::set_current_dir(&self.home_path) {
+                        Ok(_) => {
+                            *work_path = env::home_dir().unwrap();
+                        }
+                        Err(q) => {
+                            eprintln!("\x1b[1;31m切换目录失败：{}\x1b[0m", q);
+                            return;
+                        }
+                    },
+                    Err(_) => {
+                        eprintln!("\x1b[1;31m切换目录失败：\x1b[0m");
                         return;
                     }
                 }
@@ -61,7 +90,7 @@ impl Operation {
         }
     }
 
-    pub fn cp(&self, user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Option<buff_box>) {
+    pub fn cp(&self, user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Option<BuffBox>) {
         if user_io.len() < 3 {
             eprintln!("\x1b[1;31m命令\"{}\"无效!\x1b[0m", user_io[0].to_string());
             return;
@@ -88,7 +117,7 @@ impl Operation {
         }
     }
 
-    pub fn rm(&self, user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Option<buff_box>) {
+    pub fn rm(&self, user_io: &Vec<&str>, _work_path: &mut PathBuf, _buff_box: &Option<BuffBox>) {
         if user_io.len() < 2 {
             eprintln!("\x1b[1;31m命令\"{}\"无效!\x1b[0m", user_io[0].to_string());
             return;
@@ -136,7 +165,7 @@ impl Operation {
         &self,
         user_io: &Vec<&str>,
         _work_path: &mut PathBuf,
-        _buff_box: &Option<buff_box>,
+        _buff_box: &Option<BuffBox>,
     ) {
         if user_io.len() < 2 {
             println!("命令\"{}\"无效!", user_io[0]);
@@ -165,25 +194,48 @@ impl Operation {
         &self,
         user_io: &Vec<&str>,
         _work_path: &mut PathBuf,
-        _buff_box: &Option<buff_box>,
+        _buff_box: &Option<BuffBox>,
     ) {
         if user_io.len() < 2 {
             eprintln!("\x1b[1;31m命令\"{}\"无效!\x1b[0m", user_io[0]);
             return;
         }
         if user_io[0] == "touch" || user_io[0] == "新建文件" || user_io[0] == "ni" {
-            let _ = fs::File::create(user_io[1].to_string());
-            println!("文件\"{}\"创建成功", user_io[1].to_string());
+            if let Ok(meta) = fs::metadata(user_io[1..].join(" ")) {
+                if meta.is_file() {
+                    println!(
+                        "A file with the same name exists in the folder. Operation cancelled! \n文件夹下存在同名文件, 操作取消! "
+                    );
+                    return;
+                }
+            }
+            match fs::File::create(user_io[1..].join(" ")) {
+                Ok(_) => {
+                    println!("文件\"{}\"创建成功", user_io[1..].join(" ").to_string());
+                }
+                Err(_) => {
+                    println!("文件\"{}\"无法创建", user_io[1..].join(" ").to_string());
+                    return;
+                }
+            }
         }
         if user_io.len() == 4 {
             if user_io[0] == "type" && user_io[1] == "nul" && user_io[2] == ">" {
-                let temp = fs::File::create(user_io[3].to_string());
+                if let Ok(meta) = fs::metadata(user_io[1..].join(" ")) {
+                    if meta.is_file() {
+                        println!(
+                            "A file with the same name exists in the folder. Operation cancelled! \n文件夹下存在同名文件, 操作取消! "
+                        );
+                        return;
+                    }
+                }
+                let temp = fs::File::create(user_io[3..].join(" ").to_string());
                 match &temp {
                     Ok(_) => {
-                        println!("文件\"{}\"创建成功", user_io[3]);
+                        println!("文件\"{}\"创建成功", user_io[3..].join(" ").to_string());
                     }
                     Err(_) => {
-                        println!("文件\"{}\"无法创建", user_io[3].to_string());
+                        println!("文件\"{}\"无法创建", user_io[3..].join(" ").to_string());
                         return;
                     }
                 }
@@ -197,7 +249,7 @@ impl Operation {
         &self,
         _user_io: &Vec<&str>,
         _work_path: &mut PathBuf,
-        _buff_box: &Option<buff_box>,
+        _buff_box: &Option<BuffBox>,
     ) -> Result<String, String> {
         let pwd = env::current_dir();
         match pwd {
@@ -216,7 +268,7 @@ impl Operation {
         &self,
         _user_io: &Vec<&str>,
         _work_path: &mut PathBuf,
-        _buff_box: &Option<buff_box>,
+        _buff_box: &Option<BuffBox>,
     ) -> Result<String, String> {
         let ls = fs::read_dir(".");
         let mut w: String;
@@ -253,12 +305,12 @@ impl Operation {
         &self,
         user_io: &Vec<&str>,
         _work_path: &mut PathBuf,
-        buff_box: &Option<buff_box>,
+        buff_box: &Option<BuffBox>,
     ) -> Result<String, String> {
         if user_io.len() < 2 {
             match buff_box {
                 Some(q) => {
-                    println!("{}", q.buff_box);
+                    println!("{}", q.buff_box.to_string());
                     return Ok(q.buff_box.to_string());
                 }
                 None => {
@@ -276,7 +328,7 @@ impl Operation {
         &self,
         user_io: &Vec<&str>,
         _work_path: &mut PathBuf,
-        buff_box: &Option<buff_box>,
+        buff_box: &Option<BuffBox>,
     ) -> Result<String, String> {
         let mut files_temp: String = String::new();
         if user_io.len() < 2 {
@@ -324,7 +376,7 @@ impl Operation {
         &self,
         user_io: &Vec<&str>,
         _work_path: &mut PathBuf,
-        buff_box: &Option<buff_box>,
+        buff_box: &Option<BuffBox>,
     ) -> Result<String, String> {
         // fn n(user_io : &Vec<&str>, _work_path: &mut PathBuf) -> Result<String, String> {
         // }
@@ -396,6 +448,135 @@ impl Operation {
             }
         }
     }
+
+    pub fn help(&self, user_io: &Vec<&str>) {
+        if user_io.len() == 1 {
+            println!("No Args!\n无参数! ");
+        } else {
+            let exe_path: Result<PathBuf, std::io::Error> = env::current_exe();
+            let files: PathBuf;
+            match exe_path {
+                Ok(path) => {
+                    files = match path.parent() {
+                        Some(parent) => parent.to_path_buf(),
+                        None => {
+                            eprintln!(
+                                "Error: Missing Env! Please run `cws_init init`! \n错误: 环境变量缺失! 请运行`cws_init init`"
+                            );
+                            return;
+                        }
+                    };
+                }
+                Err(_) => {
+                    eprintln!(
+                        "ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!"
+                    );
+                    return;
+                }
+            }
+            let config = fs::read_to_string(&files.join("config").join("config.json"));
+            let json_string: String;
+            match config {
+                Ok(o) => {
+                    json_string = o;
+                }
+                Err(e) => {
+                    eprintln!(
+                        "Missing Env! Please run `cws_init init`! \n环境变量缺失! 请运行`cws_init init`!\n{} ",
+                        e
+                    );
+                    return;
+                }
+            }
+            let config: Result<Config, serde_json::Error> = from_str(&json_string.as_str());
+            match config {
+                Ok(k) => {
+                    println!("{}", print_help(k, files, user_io))
+                }
+                Err(e) => {
+                    eprintln!(
+                        "Json Files corrupted! Please install CWS_Shell again! \n Json 文件损坏! 请重新安装`CWS_Shell`!\n {}",
+                        e
+                    );
+                    return;
+                }
+            }
+        }
+        fn print_help(config: Config, files: PathBuf, user_io: &Vec<&str>) -> String {
+            let path: PathBuf;
+            match config.language.as_str() {
+                "cn" => {
+                    path = files.join("config").join("help").join("help_cn.json");
+                }
+                "en" => {
+                    path = files.join("config").join("help").join("help_en.json");
+                }
+                _ => {
+                    eprintln!("Json Mistake, Language to cn");
+                    path = files.join("config").join("help").join("help_cn.json");
+                }
+            }
+            let str1: Result<String, io::Error> = fs::read_to_string(path);
+            let string: String;
+            match str1 {
+                Ok(o) => {
+                    string = o;
+                }
+                Err(e) => {
+                    println!("No have help files!\n无帮助文件!\n{}", e);
+                    return String::new();
+                }
+            }
+            let help: Result<Help, serde_json::Error> = from_str(&string);
+            match help {
+                Ok(o) => match &user_io[1] {
+                    &"切换目录" | &"cd" => return o.cd,
+                    &"目录下文件" | &"ls" | &"dir" => {
+                        return o.ls;
+                    }
+                    &"退出" | &"exit" | &"quit" => {
+                        return o.exit;
+                    }
+                    &"当前目录" | &"pwd" => {
+                        return o.pwd;
+                    }
+                    &"echo" | &"打印" | &"print" | &"printf" | &"println" | &"println!" => {
+                        return o.echo;
+                    }
+                    &"文件内容" | &"cat" => {
+                        return o.cat;
+                    }
+                    &"grep" | &"包含" | &"包括" | &"Select-String" | &"sls" => {
+                        return o.grep;
+                    }
+                    &"复制" | &"cp" | &"copy" => {
+                        return o.cp;
+                    }
+                    &"rm" | &"删除" | &"rmdir" | &"remove" | &"del" | &"delete" => {
+                        return o.rm;
+                    }
+                    &"mkdir" | &"mk" | &"新建文件夹" | &"新文件夹" | &"创建目录" => {
+                        return o.mkdir;
+                    }
+                    &"touch" | &"New-Item" | &"ni" | &"新建文件" | &"新文件" | &"创建文件"
+                    | &"type" => {
+                        return o.touch;
+                    }
+                    _ => {
+                        eprintln!("No find your command!\n无法找到你指定的命令! ");
+                        return String::new();
+                    }
+                },
+                Err(e) => {
+                    eprintln!(
+                        "Json Missing! Please install CWS_Shell again!\nJson损坏! 请重新安装CWS_Shell!\n{}",
+                        e
+                    );
+                    return String::new();
+                }
+            }
+        }
+    }
     //外部命令
     pub fn xcmd(&self, input: &String) {
         if let Err(cmd_err) = Command::new("cmd").args(["/c", input.as_str()]).spawn() {
@@ -408,6 +589,36 @@ impl Operation {
             .spawn()
         {
             println!("\x1b[1;31m{}\x1b[0m", cmd_err);
+        }
+    }
+    //Shell命令
+    pub fn cws_init(&self, user_io: &Vec<&str>) {
+        let exe_path: Result<PathBuf, std::io::Error> = env::current_exe();
+        let files: PathBuf;
+        match exe_path {
+            Ok(path) => {
+                files = match path.parent() {
+                    Some(parent) => parent.to_path_buf(),
+                    None => {
+                        eprintln!("Error: Could not determine parent directory");
+                        panic!(
+                            "ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!"
+                        );
+                    }
+                };
+            }
+            Err(_) => {
+                panic!(
+                    "ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!"
+                );
+            }
+        }
+        if user_io.len() == 1 {
+            eprint!("No Args!\n无参数! ")
+        } else {
+            let _ = Command::new(files.join("cws_init.exe"))
+                .arg(user_io[1])
+                .status();
         }
     }
 }

@@ -10,5 +10,6 @@
     "touch": "Create a file. Type \"touch\", \"New-Item\", \"ni\", \"新建文件\", \"新文件\", or \"创建文件\", followed by a space and the file path.",
     "rm": "Permanently delete a file or directory. Type \"rm\", \"del\", \"rmdir\", \"remove\", \"delete\", or \"删除\", followed by a space and the target path. The item is not moved to the Recycle Bin.",
     "help": "Display help information.",
-    "exit": "Exit the terminal. Type \"exit\", \"quit\", or \"退出\"."
+    "exit": "Exit the terminal. Type \"exit\", \"quit\", or \"退出\".",
+    "cws_init": "CWS_Shell internal configuration commands: enter \"cws_init\" or \"init\" to initialize the entire CWS_Shell software, enter \"help\" to display Chinese and English help information for all commands"
 }
