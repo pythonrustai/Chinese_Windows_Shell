@@ -4,7 +4,7 @@
 一个运行在Windows平台上的中文shell，旨在为中文开发者一个母语shell平台，本程序使用Rust编写
 
 ## 使用
-exe在路径.\binary\shell.exe ,双击运行即可，还有wasm二进制文件在.\binary\shell.wasm
+exe在路径.\binary\shell.exe ,双击运行即可，或使用,\binary\cws_install.exe 安装运行。
 
 ## 目前支持命令
 目前此shell是一个简单的shell，仅支持 cd,ls,pwd,copy,exit,del,remove,type,mkdir,touch,echo,cat,grep等，后续我会逐步添加命令，以达到兼容CMD的效果，已支持管道(pipe)

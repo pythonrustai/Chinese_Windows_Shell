@@ -72,5 +72,11 @@ pub fn cmd_list_pipe() -> HashMap<
     cmd_list_pipe.insert("pwd".to_string(), |op, _user_io, _work_path, buff_box| {
         op.pwd(_user_io, _work_path, &buff_box)
     });
+    cmd_list_pipe.insert("当前目录".to_string(), |op, _user_io, _work_path, buff_box| {
+        op.pwd(_user_io, _work_path, &buff_box)
+    });
+    cmd_list_pipe.insert("当前路径".to_string(), |op, _user_io, _work_path, buff_box| {
+        op.pwd(_user_io, _work_path, &buff_box)
+    });
     cmd_list_pipe
 }

@@ -174,8 +174,8 @@ impl Operation {
         for i in 1..user_io.len() {
             match fs::create_dir_all(user_io[i]) {
                 Ok(_) => {
-                    if user_io[1].contains("\\") {
-                        println!("嵌套文件夹\"{}\"", user_io[1].to_string());
+                    if user_io[i].contains("\\") {
+                        println!("嵌套文件夹\"{}\"", user_io[i].to_string());
                     }
                     println!("文件夹\"{}\"创建成功", user_io[i].to_string());
                 }
@@ -474,7 +474,7 @@ impl Operation {
                     return;
                 }
             }
-            let config = fs::read_to_string(&files.join("config").join("config.json"));
+            let config = fs::read_to_string(&files.join("config").join("config").join("config.json"));
             let json_string: String;
             match config {
                 Ok(o) => {

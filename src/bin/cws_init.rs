@@ -11,7 +11,6 @@ struct Config {
 }
 
 fn main() {
-    println!("{}", env::current_exe().unwrap().display()); //This is a Debug sentence.
     let args: Vec<String> = args().collect();
     if args.len() == 1 {
         eprintln!("No args!\n无参数!");
@@ -52,14 +51,29 @@ fn main() {
 }
 
 fn init(files: &std::path::PathBuf) {
-    match fs::metadata(&files.join("help")) {
+    match fs::metadata(&files.join("config")) {
+        Ok(o) => {
+            if o.is_file() {
+                fs::remove_file(&files.join("config")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
+                fs::create_dir_all(&files.join("config")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
+            } else if o.is_dir(){
+                fs::remove_file(&files.join("config")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
+                fs::create_dir_all(&files.join("config")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
+            }
+        } Err(e) => {
+            if e.kind() == io::ErrorKind::NotFound {
+                fs::create_dir_all(&files.join("config")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
+            }
+        }
+    }
+    match fs::metadata(&files.join("config").join("help")) {
         Ok(k) => {
             if k.is_file() {
-                fs::remove_file(&files.join("help")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
-                fs::create_dir_all(&files.join("help")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
+                fs::remove_file(&files.join("config").join("help")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
+                fs::create_dir_all(&files.join("config").join("help")).expect("ENV PATH NOT FOUND! IT WILL PANIC! PLEASE INSTALL CWS AGAIN! \n未找到环境变量! 程序将会崩溃! 请重新安装CWS!");
                 new_help(&files);
             } else if k.is_dir() {
-                new_help(&files);
+                new_help(&files.join("config"));
             }
         }
         Err(e) => {
